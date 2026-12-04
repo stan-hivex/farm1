@@ -37,7 +37,6 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
   bool loading = true;
-  bool payoutLoading = false;
   bool regeneratingQr = false;
   bool applyingMerchant = false;
   bool merchantNotFound = false;
@@ -67,9 +66,6 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
     return extractMerchantQrBase64(merchant);
   }
 
-  final TextEditingController amountController = TextEditingController();
-  final TextEditingController accountNameController = TextEditingController();
-  final TextEditingController accountNumberController = TextEditingController();
 
   final TextEditingController businessNameController = TextEditingController();
   final TextEditingController businessTypeController = TextEditingController();
@@ -78,7 +74,6 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
   final TextEditingController countryController = TextEditingController();
   final TextEditingController cityController = TextEditingController();
 
-  String payoutMethod = 'M-PESA';
 
   final String baseUrl = AppConfig.api;
 
@@ -143,9 +138,6 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
   void dispose() {
     FFAppState().removeListener(_handleWalletStateChanged);
     _model.dispose();
-    amountController.dispose();
-    accountNameController.dispose();
-    accountNumberController.dispose();
     businessNameController.dispose();
     businessTypeController.dispose();
     emailController.dispose();
@@ -542,39 +534,6 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
     }
   }
 
-  Future<void> requestPayout() async {
-    try {
-      setState(() {
-        payoutLoading = true;
-      });
-
-      await ApiService.request(
-        method: 'POST',
-        path: '/merchant/payout',
-        body: {
-          'amount': double.parse(amountController.text),
-          'payout_method': payoutMethod,
-          'account_name': accountNameController.text,
-          'account_number': accountNumberController.text,
-        },
-      );
-
-      if (mounted) setState(() {
-        payoutLoading = false;
-      });
-
-      if (!mounted) return;
-      Navigator.pop(context);
-      showSuccess('Payout request submitted');
-      fetchDashboard();
-    } catch (e) {
-      if (mounted) setState(() {
-        payoutLoading = false;
-      });
-      showError(userErrorMessage(e));
-    }
-  }
-
   Future<void> _downloadQrKit() async {
     String? qrSource = _merchantQrBase64;
     if (qrSource == null || qrSource.isEmpty) {
@@ -773,93 +732,6 @@ class _MerchantDashboardWidgetState extends State<MerchantDashboardWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && merchantNotFound) openApplyMerchantModal();
     });
-  }
-
-  void openPayoutModal() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
-      builder: (_) {
-        return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setModalState) {
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 24,
-                right: 24,
-                top: 24,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Request Payout',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-                    buildInput(amountController, 'Amount'),
-                    const SizedBox(height: 18),
-                    DropdownButtonFormField<String>(
-                      initialValue: payoutMethod,
-                      items: ['M-PESA', 'Bank Transfer', 'Wallet']
-                          .map((method) => DropdownMenuItem(
-                                value: method,
-                                child: Text(method),
-                              ))
-                          .toList(),
-                      onChanged: (value) {
-                        setModalState(() {
-                          payoutMethod = value!;
-                        });
-                      },
-                      decoration: InputDecoration(
-                        labelText: 'Payout Method',
-                        filled: true,
-                        fillColor: const Color(0xFF111B2A),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    buildInput(accountNameController, 'Account Name'),
-                    const SizedBox(height: 18),
-                    buildInput(accountNumberController, 'Account Number'),
-                    const SizedBox(height: 28),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 56,
-                      child: ElevatedButton(
-                        onPressed: payoutLoading ? null : requestPayout,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              AppTheme.accent,
-                          foregroundColor:
-                              AppTheme.onAccent,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        child: payoutLoading
-                            ? const CircularProgressIndicator(
-                                color: AppTheme.onAccent)
-                            : const Text('Submit Payout Request'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
   }
 
   void showError(String message) {
