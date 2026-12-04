@@ -181,8 +181,8 @@ class _LoginpageWidgetState extends State<LoginpageWidget> {
           if (!mounted) return;
           context.goNamed('Dashboard');
         }
-      }
-    });
+      },
+    );
   }
 
   /// Login with email or phone/password
