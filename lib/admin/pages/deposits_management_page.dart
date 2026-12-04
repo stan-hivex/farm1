@@ -54,7 +54,7 @@ class _DepositsManagementPageState extends State<DepositsManagementPage>
     try {
       final res = await AdminApiService.getDeposits(
           page: _page, status: _statusFilter == 'all' ? null : _statusFilter);
-      setState(() {
+      if (mounted) setState(() {
         _deposits = res['data'] ?? [];
         _selectedTransactions.clear();
       });

@@ -47,7 +47,7 @@ class _KycManagementPageState extends State<KycManagementPage>
     try {
       final res =
           await AdminApiService.getKycQueue(page: _page, status: _status);
-      setState(() => _queue = res['data'] ?? []);
+      if (mounted) setState(() => _queue = res['data'] ?? []);
     } catch (e) {
       if (mounted && _queue.isEmpty) {
         setState(() => _error = userErrorMessage(e));

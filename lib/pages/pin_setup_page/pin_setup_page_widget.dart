@@ -86,7 +86,7 @@ class _PinSetupPageWidgetState
   }
 
   void onKeyPressed(String value) {
-    setState(() {
+    if (mounted) setState(() {
       if (!_isConfirming) {
         if (_pin.length < 4) {
           _pin += value;
@@ -104,7 +104,7 @@ class _PinSetupPageWidgetState
   }
 
   void onDelete() {
-    setState(() {
+    if (mounted) setState(() {
       if (_isConfirming && _confirmPin.isNotEmpty) {
         _confirmPin = _confirmPin.substring(
           0,
@@ -171,6 +171,7 @@ class _PinSetupPageWidgetState
       await ApiService.setPin(pin: _pin.trim(), confirmPin: _confirmPin.trim());
       if (!mounted) return;
 
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('PIN set successfully'),
@@ -178,12 +179,14 @@ class _PinSetupPageWidgetState
       );
 
       FFAppState().hasPin = true;
-      setState(() {
+      if (mounted) setState(() {
         hasPin = true;
       });
 
+      if (!mounted) return;
       context.pop(true);
     } catch (e) {
+      print(e);
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(

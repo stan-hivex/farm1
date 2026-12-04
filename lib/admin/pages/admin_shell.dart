@@ -144,6 +144,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     await AuthService().logout();
     if (mounted) {
       await AppLocaleService.resetToEnglish(context);
+      if (!mounted) return;
       AuthNavigation.replaceAllWithBuilder(
         context,
         (_) => LoginpageWidget(),

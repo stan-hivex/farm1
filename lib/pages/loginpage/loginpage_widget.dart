@@ -76,7 +76,7 @@ class _LoginpageWidgetState extends State<LoginpageWidget> {
 
       if (mounted && canUse && hasSession) {
         final label = await biometricService.getBiometricButtonLabel();
-        setState(() {
+        if (mounted) setState(() {
           _biometricAvailable = true;
           _biometricButtonLabel = label;
         });
@@ -141,6 +141,7 @@ class _LoginpageWidgetState extends State<LoginpageWidget> {
       }
     }
 
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('common.login_success'.tr()),
@@ -148,29 +149,38 @@ class _LoginpageWidgetState extends State<LoginpageWidget> {
       ),
     );
 
-    Future.delayed(const Duration(seconds: 1), () {
-      final role = FFAppState().role;
-      if (role == 'super_admin') {
-        print('Navigating to ${SuperadminDashboardPage.routePath}');
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const SuperadminDashboardPage()),
-        );
-      } else if (role == 'admin') {
-        print('Navigating to /admin-shell');
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const AdminShell()),
-        );
-      } else {
-        print('Navigating to Dashboard');
-        final paymentRoute = FFAppState().pendingMerchantPaymentRoute;
-        if (paymentRoute.startsWith('/merchantPayment')) {
-          FFAppState().pendingMerchantPaymentRoute = '';
-          context.go(paymentRoute);
-          return;
+    Future.delayed(
+      const Duration(seconds: 1),
+      () {
+        final role = FFAppState().role;
+        if (role == 'super_admin') {
+          print('Navigating to ${SuperadminDashboardPage.routePath}');
+          if (!mounted) return;
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const SuperadminDashboardPage(),
+            ),
+          );
+        } else if (role == 'admin') {
+          print('Navigating to /admin-shell');
+          if (!mounted) return;
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const AdminShell()),
+          );
+        } else {
+          print('Navigating to Dashboard');
+          final paymentRoute = FFAppState().pendingMerchantPaymentRoute;
+          if (paymentRoute.startsWith('/merchantPayment')) {
+            FFAppState().pendingMerchantPaymentRoute = '';
+            if (!mounted) return;
+            context.go(paymentRoute);
+            return;
+          }
+          if (!mounted) return;
+          context.goNamed('Dashboard');
         }
-        context.goNamed('Dashboard');
       }
     });
   }
@@ -309,6 +319,7 @@ class _LoginpageWidgetState extends State<LoginpageWidget> {
         '[BiometricLogin] Biometric login successful, routing to dashboard...',
       );
 
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('common.biometric_success'.tr()),

@@ -53,7 +53,7 @@ class _EscrowManagementPageState extends State<EscrowManagementPage>
     try {
       final res = await AdminApiService.getEscrows(
           page: _page, status: _filter == 'all' ? null : _filter);
-      setState(() => _escrows = res['data'] ?? []);
+      if (mounted) setState(() => _escrows = res['data'] ?? []);
     } catch (_) {
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -102,6 +102,7 @@ class _EscrowManagementPageState extends State<EscrowManagementPage>
               try {
                 await AdminApiService.resolveDispute(
                     escrowId, winner, ctrl.text.trim());
+                if (!mounted) return;
                 _snack(
                   winner == 'buyer'
                       ? 'Dispute resolved — funds refunded to buyer'
@@ -110,6 +111,7 @@ class _EscrowManagementPageState extends State<EscrowManagementPage>
                 );
                 _load();
               } catch (e) {
+                if (!mounted) return;
                 _snack(e.toString(), context.errorColor);
               }
             },

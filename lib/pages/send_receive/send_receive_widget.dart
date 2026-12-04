@@ -389,6 +389,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
         isLoading = false;
       });
 
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(userErrorMessage(e)),
@@ -411,7 +412,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
     try {
       final resp = await ApiService.searchUsers(value.trim());
       final users = resp['data'] ?? resp;
-      setState(() {
+      if (mounted) setState(() {
         userSuggestions = users;
       });
     } catch (_) {}
@@ -494,11 +495,13 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
     try {
       await FeesApi.rule('transfer');
     } catch (_) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('Could not load the transfer fee. Try again.')));
       return;
     }
     if (recipientController.text.isEmpty || amountController.text.isEmpty) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -664,6 +667,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
         fetchWallet();
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -748,6 +752,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
         await fetchMyTransferRequests();
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(userErrorMessage(e)),
@@ -756,7 +761,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
         ),
       );
     } finally {
-      setState(() => isRequesting = false);
+      if (mounted) setState(() => isRequesting = false);
     }
   }
 
@@ -775,6 +780,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
         });
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(userErrorMessage(e))));
     }
   }
@@ -894,6 +900,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
     String? pin;
     if (!authResult.biometricUsed) {
       final controller = TextEditingController();
+      if (!mounted) return;
       final confirmed = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
@@ -930,7 +937,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
       if (confirmed != true || pin.length < 4 || pin.length > 6) return;
     }
 
-    setState(() => isSending = true);
+    if (mounted) setState(() => isSending = true);
     try {
       final response =
           await PaymentRequestApiService.acceptPaymentRequestsBatch(
@@ -1026,6 +1033,7 @@ class _SendReceiveWidgetState extends State<SendReceiveWidget>
     }
 
     final tempPin = TextEditingController();
+    if (!mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,

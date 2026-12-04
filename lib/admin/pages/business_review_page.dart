@@ -233,6 +233,7 @@ class _BusinessReviewDetail extends StatefulWidget {
 class _DetailState extends State<_BusinessReviewDetail> {
   Map<String, dynamic>? _b;
   String? _error;
+  bool _busy = false;
 
   @override
   void initState() {
@@ -247,6 +248,70 @@ class _DetailState extends State<_BusinessReviewDetail> {
       if (mounted) setState(() => _b = b);
     } catch (e) {
       if (mounted) setState(() => _error = userErrorMessage(e));
+    }
+  }
+
+  Future<void> _decide(String decision) async {
+    final labels = {
+      'approve': 'Approve',
+      'request_info': 'Request more information',
+      'reject': 'Reject',
+    };
+    final notes = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('${labels[decision]}?'),
+        content: TextField(
+          controller: notes,
+          maxLines: 4,
+          decoration: InputDecoration(
+            labelText: decision == 'approve'
+                ? 'Notes (optional)'
+                : 'Reason shown to the applicant (required)',
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel', style: TextStyle(color: Colors.black54)),
+          ),
+          TextButton(
+            onPressed: () {
+              if (decision != 'approve' && notes.text.trim().isEmpty) return;
+              Navigator.pop(ctx, true);
+            },
+            child: Text(
+              labels[decision]!,
+              style: const TextStyle(
+                color: Colors.black,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    final text = notes.text.trim();
+    notes.dispose();
+    if (ok != true || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await BusinessOpsApi.adminReview(widget.id, decision, text);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${labels[decision]} saved')),
+      );
+      await _load();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(userErrorMessage(e))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 

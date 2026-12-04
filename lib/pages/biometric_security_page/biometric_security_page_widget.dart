@@ -162,6 +162,7 @@ class _BiometricSecurityPageWidgetState
     } catch (e, stack) {
       debugPrint('BIOMETRIC ERROR: $e');
       debugPrint(stack.toString());
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: context.errorColor,

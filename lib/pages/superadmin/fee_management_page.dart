@@ -47,7 +47,7 @@ class _FeeManagementPageState extends State<FeeManagementPage>
       }
 
       _controllers.clear();
-      setState(() {
+      if (mounted) setState(() {
         _fees = list;
         for (final fee in list) {
           final id = _feeId(fee);
@@ -131,10 +131,12 @@ class _FeeManagementPageState extends State<FeeManagementPage>
       await AdminApiService.updateFee(feeId, value);
       final index = _fees.indexWhere((fee) => _feeId(fee) == feeId);
       if (index != -1) {
-        setState(() => _fees[index]['value'] = value);
+        if (mounted) setState(() => _fees[index]['value'] = value);
       }
+      if (!mounted) return;
       _snack('Fee updated ✓', context.successColor);
     } catch (e) {
+      if (!mounted) return;
       _snack(userErrorMessage(e), context.errorColor);
     } finally {
       if (mounted) setState(() => _saving[feeId] = false);

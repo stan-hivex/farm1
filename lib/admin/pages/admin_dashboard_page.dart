@@ -238,6 +238,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 } catch (_) {}
                 if (!mounted) return;
                 await AppLocaleService.resetToEnglish(context);
+                if (!mounted) return;
                 AuthNavigation.replaceAllWithBuilder(
                   context,
                   (_) => LoginpageWidget(),
